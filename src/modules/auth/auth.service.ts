@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import { jwtHelpers } from "../../utils/jwtHelpers";
 import { passwordHelpers } from "../../utils/passwordHelpers";
 import { IUser } from "./auth.interface";
 
@@ -13,8 +14,8 @@ const createUserIntoDB = async (payload: IUser) => {
     [email],
   );
 
-  if(user.rowCount === 1){
-    throw new Error("email already registered")
+  if (user.rowCount === 1) {
+    throw new Error("email already registered");
   }
   const result = await pool.query(
     `
@@ -27,7 +28,34 @@ const createUserIntoDB = async (payload: IUser) => {
   return result.rows[0];
 };
 
+const login = async (email: string, password: string) => {
+  const isUserExists = await pool.query(`SELECT * FROM users WHERE email=$1`, [
+    email,
+  ]);
+
+  const user = isUserExists.rows[0];
+  const cmppassword = await passwordHelpers.compareHash(
+    password,
+    user.password,
+  );
+
+  if (!user || !cmppassword) {
+    const error = new Error("Invalid Email or Password");
+    throw error;
+  }
+
+  const token = jwtHelpers.generateToken({
+    id: user.id,
+    role: user.role,
+  });
+
+  delete user.password;
+  delete user.created_at;
+  delete user.updated_at;
+  return { user, token };
+};
 
 export const authService = {
   createUserIntoDB,
+  login,
 };

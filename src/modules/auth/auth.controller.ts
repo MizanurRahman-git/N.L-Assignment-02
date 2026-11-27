@@ -18,6 +18,28 @@ const registration = async (req: Request, res: Response) => {
   }
 };
 
+const login = async (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body;
+
+    const { user, token } = await authService.login(email, password);
+
+    res.send({
+      success: true,
+      message: "Login successful",
+      data: {
+        token,
+        user,
+      },
+    });
+  } catch (error: any) {
+    res.status(401).json({
+      success: false,
+      message: error?.message,
+    });
+  }
+};
+
 export const authController = {
-    registration,
+    registration,login
 }
