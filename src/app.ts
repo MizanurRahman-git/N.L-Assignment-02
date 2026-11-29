@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { userRoute } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/event/event.route";
+import { bookingRoute } from "./modules/booking/booking.route";
 const app = express();
 
 const corsOptions = {
@@ -13,7 +14,7 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use('/api/v1', userRoute)
 app.use('/api/v1', eventRoute)
-// app.use('/api/v1', bookingRoute)
+app.use('/api/v1', bookingRoute)
 
 
 app.get("/", (req, res) => {

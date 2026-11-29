@@ -36,7 +36,6 @@ const createEventsIntoDB = async (payload: any) => {
     ],
   );
 
-  console.log(result);
   return result.rows[0];
 };
 
@@ -123,8 +122,127 @@ const getSingleEventDB = async (id: any) => {
   return finalResult;
 };
 
+const updateEventFromDB = async (id: any, user: any, payload: any) => {
+  if (id < 1) {
+    throw {
+      statusCode: 400,
+      message: "invalid id",
+    };
+  }
+
+  const event = await pool.query(
+    `
+        SELECT * FROM events WHERE id=$1
+        `,
+    [id],
+  );
+
+  if (event.rowCount === 0) {
+    throw {
+      statusCode: 404,
+      message: "event not found",
+    };
+  }
+  if (user.id !== event.rows[0].organizer_id) {
+    throw {
+      statusCode: 409,
+      message: "not the owner",
+    };
+  }
+
+  const {
+    price,
+    total_seats,
+    location,
+    date,
+    category,
+    description,
+    title,
+    available_seats,
+  } = payload;
+
+  const result = await pool.query(
+    `
+            UPDATE events 
+            SET
+            title = COALESCE($1, title),
+            description = COALESCE($2, description),
+            category = COALESCE($3, category),
+            date = COALESCE($4, date),
+            location = COALESCE($5, location),
+            total_seats = COALESCE($6, total_seats),
+            available_seats = COALESCE($7, available_seats),
+            price = COALESCE($8, price),
+            updated_At = NOW() 
+            WHERE id = $9 RETURNING *
+            `,
+    [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      available_seats ?? null,
+      price ?? null,
+      id,
+    ],
+  );
+
+  return result.rows[0];
+};
+
+const deleteSingleEventFromDB = async (id: string, user: any) => {
+  const { role, id: user_id } = user;
+  if (role !== "organizer") {
+    throw {
+      statusCode: 403,
+      message: "not the owner",
+    };
+  }
+
+  const isEvent = await pool.query(
+    `
+        SELECT * FROM events WHERE id=$1
+        `,
+    [id],
+  );
+
+  if (!isEvent.rowCount) {
+    throw {
+      statusCode: 404,
+      message: "event not found",
+    };
+  }
+  if (isEvent.rows[0].organizer_id !== user_id) {
+    throw {
+      statusCode: 403,
+      message: "not the owner ",
+    };
+  }
+  const isEventBooked = await pool.query(
+    `
+        SELECT * FROM bookings WHERE event_id=$1
+        `,
+    [id],
+  );
+
+  const event = isEventBooked.rows[0];
+  if (event?.status === "confirmed") {
+    throw {
+      statusCode: 400,
+      message: "event has confirmed bookings",
+    };
+  }
+
+  const result = await pool.query(`DELETE FROM events WHERE id = $1`, [id]);
+  return null;
+};
+
 export const eventsService = {
   createEventsIntoDB,
   getAllEventsFromDB,
   getSingleEventDB,
+  updateEventFromDB,
+  deleteSingleEventFromDB,
 };
