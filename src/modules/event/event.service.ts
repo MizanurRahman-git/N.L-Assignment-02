@@ -145,7 +145,7 @@ const updateEventFromDB = async (id: any, user: any, payload: any) => {
   }
   if (user.id !== event.rows[0].organizer_id) {
     throw {
-      statusCode: 409,
+      statusCode: 403,
       message: "not the owner",
     };
   }

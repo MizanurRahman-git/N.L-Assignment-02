@@ -1,14 +1,15 @@
-import { Request, Response, NextFunction } from "express";
+import type { NextFunction, Request, Response } from "express";
 
-const globalErrorHandler = ( error: any, req: Request, res: Response, next: NextFunction) => {
-  let statusCode = error.statusCode;
-  let message = error.message;
-  let errDetails = error;
-
-  res.status(statusCode).send({
-    message,
-    error: errDetails,
+const globalErrorHandle = (
+  err: any,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  res.status(500).json({
+    success: false,
+    message: err.message || "Internal Server Error",
   });
 };
 
-export default globalErrorHandler;
+export default globalErrorHandle

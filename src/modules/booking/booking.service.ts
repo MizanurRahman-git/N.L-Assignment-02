@@ -25,7 +25,7 @@ const createBookingIntoDB = async (user: any, payload: any) => {
   if (event.rowCount === 0) {
     throw {
       statusCode: 404,
-      message: "Not Found",
+      message: "event not found",
     };
   }
 
@@ -40,7 +40,7 @@ const createBookingIntoDB = async (user: any, payload: any) => {
   if (eventDate <= new Date()) {
     throw {
       statusCode: 400,
-      message: "Bad Request",
+      message: "event already passed",
     };
   }
 
@@ -70,14 +70,17 @@ const createBookingIntoDB = async (user: any, payload: any) => {
             `,
     [afterBookingAvailableSeats ?? null, event_id],
   );
-  //   console.log(total_price, afterBookingAvailableSeats);
-  //   console.log(updateEventSeats.rows[0]);
   return result.rows[0];
 };
 
 const getAllBookingsFromDB = async (user: any) => {
   const { id } = user;
-
+  if (!id) {
+    throw {
+      statusCode: 401,
+      message: "missing/invalid token",
+    };
+  }
   const result = await pool.query(
     `
       SELECT
@@ -125,21 +128,21 @@ const cancelledBookingFromDB = async (id: any, user: any) => {
   if (findBooked.rowCount === 0) {
     throw {
       statusCode: 404,
-      message: " booking not found ",
+      message: "booking not found",
     };
   }
 
   if (findBooked.rows[0].attendee_id !== user_id) {
     throw {
       statusCode: 403,
-      message: " booking belongs to another user ",
+      message: "booking belongs to another user",
     };
   }
 
   if (findBooked.rows[0].status === "cancelled") {
     throw {
       statusCode: 409,
-      message: " already cancelled ",
+      message: "already cancelled",
     };
   }
   const eventID = findBooked.rows[0].event_id;
@@ -177,7 +180,7 @@ const cancelledBookingFromDB = async (id: any, user: any) => {
     [afterCancelledEventAvailableSeats ?? null, eventID],
   );
 
-  return updateBookings.rows[0]
+  return updateBookings.rows[0];
 };
 
 export const bookingService = {

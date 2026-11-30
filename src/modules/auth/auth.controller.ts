@@ -11,7 +11,7 @@ const registration = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    res.status(409).json({
+    res.status(error.statusCode || 500).json({
       success: false,
       message: error?.message,
     });
@@ -24,7 +24,7 @@ const login = async (req: Request, res: Response) => {
 
     const { user, token } = await authService.login(email, password);
 
-    res.send({
+    res.status(200).send({
       success: true,
       message: "Login successful",
       data: {
@@ -33,7 +33,7 @@ const login = async (req: Request, res: Response) => {
       },
     });
   } catch (error: any) {
-    res.status(401).json({
+    res.status(error.statusCode || 500).json({
       success: false,
       message: error?.message,
     });

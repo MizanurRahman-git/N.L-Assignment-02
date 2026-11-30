@@ -15,7 +15,10 @@ const createUserIntoDB = async (payload: IUser) => {
   );
 
   if (user.rowCount === 1) {
-    throw new Error("email already registered");
+    throw {
+      statusCode: 409,
+      message: "email already registered",
+    };
   }
   const result = await pool.query(
     `
@@ -40,8 +43,10 @@ const login = async (email: string, password: string) => {
   );
 
   if (!user || !cmppassword) {
-    const error = new Error("Invalid Email or Password");
-    throw error;
+    throw {
+      statusCode: 401,
+      message: "invalid email or password ",
+    };
   }
 
   const token = jwtHelpers.generateToken({

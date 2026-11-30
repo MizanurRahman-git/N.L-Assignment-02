@@ -12,7 +12,7 @@ try {
       data:result,
     });
 } catch (error: any) {
-    res.status(409).json({
+    res.status(error.statusCode || 500).json({
       success: false,
       message: error?.message,
     });
@@ -23,13 +23,13 @@ const getAllBookings = async(req:Request, res: Response)=>{
   try {
     const user = req.user
     const result = await bookingService.getAllBookingsFromDB(user)
-    res.status(201).json({
+    res.status(200).json({
       success: true,
       message: "Bookings retrieved successfully",
       data:result,
     });
 } catch (error: any) {
-    res.status(409).json({
+    res.status(error.statusCode || 500).json({
       success: false,
       message: error?.message,
     });
@@ -41,13 +41,13 @@ const cancelledBooking = async(req:Request, res: Response)=> {
     const user = req.user
     const {id} = req.params
     const result = await bookingService.cancelledBookingFromDB(id, user)
-    res.status(201).json({
+    res.status(200).json({
       success: true,
       message: "Booking cancelled successfully",
       data:result,
     });
 } catch (error: any) {
-    res.status(409).json({
+    res.status(error.statusCode || 500).json({
       success: false,
       message: error?.message,
     });
