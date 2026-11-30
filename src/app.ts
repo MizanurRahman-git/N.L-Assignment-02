@@ -3,7 +3,7 @@ import cors from "cors";
 import { userRoute } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/event/event.route";
 import { bookingRoute } from "./modules/booking/booking.route";
-import globalErrorHandle from "./middlewares/AppError ";
+import globalErrorHandle from "./middlewares/error.middleware";
 const app = express();
 
 const corsOptions = {
