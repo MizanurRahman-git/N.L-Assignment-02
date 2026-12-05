@@ -17,7 +17,6 @@ EventHive is an event management and ticket booking application with user regist
 - [Permissions](#permissions)
 - [Business Rules](#business-rules)
 - [Typical Workflow](#typical-workflow)
-- [Health Check](#health-check)
 
 ## Project Overview
 
